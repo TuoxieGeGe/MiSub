@@ -45,7 +45,7 @@
         egern: 'egern:/profiles/new?name={name}&url={url}',
         surge: 'surge:///install-config?url={url}',
         flclash: 'clash://install-config?url={url}&name={name}',
-        clashmi: 'clash://install-config?url={url}&name={name}',
+        clashmi: 'clash://install-config?url={url_clashmi}&name={name}',
         flyclash: 'clash://install-config?url={url}&name={name}',
         karing: 'karing://install-config?url={url}&name={name}',
         quantumultx: 'quantumult-x:///add-resource?remote-resource={url_encoded}',
@@ -81,6 +81,10 @@
         if (!scheme) return null;
 
         return scheme
+            .replace(
+                '{url_clashmi}',
+                encodeURIComponent(withQueryParam(clashSubUrl, 'clashmi', 'single'))
+            )
             .replace('{url_clash}', encodeURIComponent(clashSubUrl))
             .replace('{url}', encodeURIComponent(subUrl))
             .replace(

@@ -1,3 +1,4 @@
+import { singleGroupForClashMi, wantsClashMiSingleGroup } from './clashmi-single.js';
 import { StorageFactory } from '../../storage-adapter.js';
 import {
     migrateConfigSettings,
@@ -1522,6 +1523,24 @@ export async function handleMisubRequest(context) {
                 storageAdapter,
                 userInfoHeader,
             });
+
+            if (
+                targetFormat === 'clash' &&
+                !urlList &&
+                !isProfileExpired &&
+                wantsClashMiSingleGroup(userAgentHeader, url.searchParams)
+            ) {
+                try {
+                    const single = singleGroupForClashMi(finalContent);
+                    if (single !== finalContent) {
+                        resultHeaders['X-MiSub-ClashMi'] = 'single';
+                        finalContent = single;
+                    }
+                } catch {
+                    // Preserve the existing YAML if conversion fails. Never log the subscription.
+                    console.warn('[MiSub] Skipping incompatible Clash Mi format');
+                }
+            }
 
             // [Subconverter API] 处理 list=true 逻辑：仅输出节点片段
             if (urlList) {

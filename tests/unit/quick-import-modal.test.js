@@ -55,4 +55,23 @@ describe('QuickImportModal', () => {
             `mihomo://install-config?url=${expectedUrl}&name=Lucky%20SS`
         );
     });
+
+    it('imports a dedicated Clash Mi URL even with a custom user agent', async () => {
+        delete window.location;
+        window.location = { href: 'https://misub.example/public', origin: 'https://misub.example' };
+        const wrapper = mount(QuickImportModal, {
+            props: {
+                show: true,
+                profile: { id: 'p1', customId: 'demo', name: 'Demo' },
+                clients: [{ id: 'clashmi', name: 'Clash Mi', platforms: ['ios'] }],
+                profileToken: 'profiles',
+            },
+            global: globalOptions(),
+        });
+        await wrapper.find('button.group').trigger('click');
+        const deepLink = new URL(window.location.href);
+        expect(deepLink.searchParams.get('url')).toBe(
+            'https://misub.example/profiles/demo?target=clash&clashmi=single'
+        );
+    });
 });
