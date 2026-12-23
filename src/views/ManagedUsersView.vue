@@ -1,6 +1,8 @@
 <script setup>
-import {computed,onMounted,ref} from 'vue';
+import {computed,defineAsyncComponent,onMounted,ref} from 'vue';
 import {api} from '../lib/http.js';
+const QRCodeModal=defineAsyncComponent(()=>import('../components/modals/QRCodeModal.vue'));
+const showQRCode=ref(false),qrUrl=ref(''),qrTitle=ref('');
 const agents=ref([]),nodes=ref([]),users=ref([]),bindings=ref([]);
 const agentName=ref(''),userName=ref(''),selected=ref([]),busy=ref(false),notice=ref(''),error=ref(''),newToken=ref('');
 const eligible=computed(()=>nodes.value.filter(n=>n.present));
@@ -20,6 +22,7 @@ function setUser(u){return action(async()=>{await api.put(base+'/users/'+u.id,{e
 function deleteUser(u){if(!confirm('删除 '+u.name+'？其托管订阅立即不可取，节点随后撤销凭据。'))return;return action(async()=>{await api.del(base+'/users/'+u.id);notice.value='用户已删除，旧订阅已失效；节点通常5秒同步，失联时最长30秒关闭。';});}
 function deleteAgent(a){if(!confirm('撤销 '+a.name+'？该代理所有托管入口会失效。'))return;return action(async()=>{await api.del(base+'/agents/'+a.id);notice.value='代理令牌已撤销。';});}
 const subscription=(u,format)=>location.origin+base+'/sub/'+u.token+'?format='+format;
+function openQR(u,format){qrUrl.value=subscription(u,format);qrTitle.value=u.name+' · '+(format==='clash'?'Clash 订阅':'通用订阅');showQRCode.value=true;}
 async function copy(text){try{await navigator.clipboard.writeText(text);notice.value='已复制';}catch{error.value='复制失败，请手动复制。';}}
 const count=(u)=>bindings.value.filter(b=>b.user_id===u.id).length;
 onMounted(load);
@@ -57,8 +60,9 @@ onMounted(load);
       <h2 class="text-lg font-semibold">3. 用户管理</h2>
       <p v-if="!users.length" class="text-sm opacity-70">还没有托管用户。</p>
       <div v-for="u in users" :key="u.id" class="space-y-2 rounded-lg border p-3">
-        <div class="flex flex-wrap items-center justify-between gap-2"><strong>{{u.name}} · {{u.enabled?'启用':'停用'}} · {{count(u)}} 个入口</strong><div class="flex gap-3"><button v-if="u.enabled" class="text-indigo-600" @click="copy(subscription(u,'clash'))">复制 Clash 订阅</button><button v-if="u.enabled" class="text-indigo-600" @click="copy(subscription(u,'base64'))">复制通用订阅</button><button :disabled="busy" @click="setUser(u)">{{u.enabled?'停用':'启用'}}</button><button :disabled="busy" class="text-red-600" @click="deleteUser(u)">删除用户</button></div></div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><strong>{{u.name}} · {{u.enabled?'启用':'停用'}} · {{count(u)}} 个入口</strong><div class="flex flex-wrap items-center gap-x-3 gap-y-2"><span v-if="u.enabled" class="inline-flex items-center gap-2"><button class="text-indigo-600" @click="copy(subscription(u,'clash'))">复制 Clash 订阅</button><button class="rounded border border-indigo-500/40 px-2 py-1 text-sm text-indigo-600" @click="openQR(u,'clash')">二维码</button></span><span v-if="u.enabled" class="inline-flex items-center gap-2"><button class="text-indigo-600" @click="copy(subscription(u,'base64'))">复制通用订阅</button><button class="rounded border border-indigo-500/40 px-2 py-1 text-sm text-indigo-600" @click="openQR(u,'base64')">二维码</button></span><button :disabled="busy" @click="setUser(u)">{{u.enabled?'停用':'启用'}}</button><button :disabled="busy" class="text-red-600" @click="deleteUser(u)">删除用户</button></div></div>
       </div>
     </section>
+    <QRCodeModal v-if="showQRCode" v-model:show="showQRCode" :url="qrUrl" :title="qrTitle" />
   </div>
 </template>
