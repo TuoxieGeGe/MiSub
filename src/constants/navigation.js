@@ -24,7 +24,6 @@ export const MAIN_NAV_ITEMS = [
         path: '/dashboard/subscriptions',
         iconPath: NAV_ICONS.subscriptions,
     },
-    { key: 'nav.managedUsers', name: '托管用户', path: '/dashboard/managed', iconPath: NAV_ICONS.subscriptions },
     {
         key: 'nav.settings',
         name: '设置',
