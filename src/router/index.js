@@ -69,6 +69,12 @@ const routes = [
         meta: { titleKey: 'pageTitles.subscriptions', requiresAuth: true },
     },
     {
+        path: '/dashboard/managed',
+        name: 'ManagedUsers',
+        component: () => import('../views/ManagedUsersView.vue'),
+        meta: { titleKey: 'pageTitles.managedUsers', requiresAuth: true },
+    },
+    {
         path: '/dashboard/settings',
         name: 'Settings',
         component: SettingsView,

@@ -2,6 +2,11 @@ import { computed, inject, readonly, ref } from 'vue';
 import { readRawPreference, writeRawPreference } from '../utils/local-preference.js';
 import { messages } from './messages.js';
 
+for (const [locale, title] of [['zh-CN', '托管用户'], ['en-US', 'Managed users']]) {
+    messages[locale].nav.managedUsers = title;
+    messages[locale].pageTitles.managedUsers = title;
+}
+
 export const DEFAULT_LOCALE = 'zh-CN';
 export const LOCALE_STORAGE_KEY = 'misub:locale';
 export const SUPPORTED_LOCALES = [

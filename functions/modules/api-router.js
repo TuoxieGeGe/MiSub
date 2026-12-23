@@ -95,6 +95,11 @@ export async function handleApiRequest(request, env, context = null) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/^\/api/, '');
 
+    if (path === '/managed' || path.startsWith('/managed/')) {
+        const { handleManagedRequest } = await import('./managed-users.js');
+        return handleManagedRequest(request, env, path);
+    }
+
     if (path === '/external-nodes-callback') {
         return handleExternalNodesCallbackRequest(request, env);
     }
